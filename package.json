@@ -1,0 +1,6 @@
+{
+  "name": "laurier-webring",
+  "devDependencies": {
+    "tailwindcss": "^3.4.15"
+  }
+}

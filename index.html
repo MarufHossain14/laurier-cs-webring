@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap"
+    rel="stylesheet">
+  <link href="./css/output.css" rel="stylesheet" />
+
+  <!-- prevent visible alpinejs page reloading -->
+  <style>
+    [x-cloak] {
+      display: none;
+    }
+  </style>
+
+  <!-- SEO Meta Tags -->
+  <title>CS Webring</title>
+  <meta name="description" content="A webring for Computer Science students and alumni at Wilfrid Laurier University.">
+  <meta name="keywords" content="webring, Wilfrid Laurier University, Laurier, Computer Science, CS, personal websites, student portfolio">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://laurier-webring.example.com/">
+  <meta property="og:title" content="CS Webring">
+  <meta property="og:description"
+    content="A webring for Computer Science students and alumni at Wilfrid Laurier University.">
+  <meta property="og:image" content="https://laurier-webring.example.com/webAssets/logo.png">
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://laurier-webring.example.com/">
+  <meta property="twitter:title" content="CS Webring">
+  <meta property="twitter:description"
+    content="A webring for Computer Science students and alumni at Wilfrid Laurier University.">
+  <meta property="twitter:image" content="https://laurier-webring.example.com/webAssets/logo.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./webAssets/wlu-icon.svg">
+
+  <!-- JS sources -->
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://d3js.org" crossorigin>
+  <script src="//unpkg.com/alpinejs" defer></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <!-- ↓↓↓ EDIT THIS LIST TO ADD SITES ↓↓↓ -->
+  <script>
+    const webringData = {
+      "sites": [
+        {
+          "name": "Hossain Maruf",
+          "year": 2027,
+          "website": "https://hmaruf.com"
+        },
+        // ↑ ADD YOUR SITE ABOVE ↑
+        // https://github.com/your-org/laurier-webring
+      ]
+    };
+  </script>
+  <!-- ↑↑↑ -->
+  <script src="./javascript/helpers.js" type="module"></script>
+  <script src="./javascript/script.js" type="module"></script>
+  <script src="./javascript/d3-ring-chart.js" defer></script>
+</head>
+
+<body class="bg-burgundy-500">
+  <a href="#webring-list" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-mustard-500 focus:text-burgundy-500 focus:px-4 focus:py-2 focus:font-latinMonoCaps">Skip to webring list</a>
+  <main class="relative text-mustard-100 px-2 py-6 sm:p-6 sm:min-h-[100vh] sm:w-[100vw] overflow-x-hidden">
+    <div class="hidden sm:block fixed top-0 right-0 w-[36rem] opacity-20 pointer-events-none -z-10">
+      <img src="webAssets/branding/goldenhawkbg.svg" alt="" aria-hidden="true" class="w-full h-auto" />
+    </div>
+    <div class="sm:hidden fixed top-24 left-1/2 -translate-x-1/2 w-72 opacity-15 pointer-events-none -z-10">
+      <img src="webAssets/branding/laurier-goldenhawk.svg" alt="" aria-hidden="true" class="w-full h-auto" />
+    </div>
+    <header class="hidden sm:block mb-6">
+      <div class="inline-block bg-mustard-100 border border-mustard-500 px-3 py-2.5">
+        <img src="webAssets/logo.png" alt="Laurier Webring logo" width="220" height="32" class="h-8 w-auto" />
+      </div>
+    </header>
+    <div class="sm:hidden fixed top-0 left-0 w-full px-2 pt-3 pb-2 z-20 search-bar-mobile">
+      <label for="search-mobile" class="sr-only">Search the webring</label>
+      <div class="search-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="search" id="search-mobile" name="search" placeholder="Search by name, year or url…"
+          autocomplete="off" spellcheck="false"
+          class="search-input w-full font-latinMonoCaps text-sm" />
+        <span id="search-count-mobile" class="search-count" aria-live="polite" hidden></span>
+        <button type="button" id="search-clear-mobile" class="search-clear" aria-label="Clear search" hidden>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="w-full sm:w-3/5 lg:w-2/5">
+      <h1 class="sr-only">CS Webring &mdash; Wilfrid Laurier University</h1>
+      <p class="hidden sm:block font-latinRoman mt-10 leading-tight" style="text-wrap: balance">
+        This webring brings together students and alumni from
+        <a class="text-mustard-500 underline" href="https://www.wlu.ca/" target="_blank">Wilfrid Laurier University</a>
+        who are building thoughtful work on the web, from portfolios and experiments to research and side projects.
+      </p>
+      <p class="hidden sm:block font-latinRoman mt-4 leading-tight" style="text-wrap: balance">
+        It is part directory, part community map, and part excuse to make discovering Laurier CS people a little more
+        fun. If you belong here,
+        <a class="text-mustard-500 underline" href="https://github.com/your-org/laurier-webring">open PRs</a>).
+      </p>
+      <div>
+        <div class="grid grid-cols-12 sm:grid-cols-6 gap-3 sm:gap-6 mb-6 mt-16 border-b border-mustard-500/30 pb-3">
+          <span
+            class="col-span-5 sm:col-span-2 text-left font-latinRomanDunhillOblique text-mustard-500 text-lg italic">NAME</span>
+          <span
+            class="col-span-2 sm:col-span-1 text-right font-latinRomanDunhillOblique text-mustard-500 text-lg italic">YEAR</span>
+          <span
+            class="col-span-5 sm:col-span-3 text-left font-latinRomanDunhillOblique text-mustard-500 text-lg italic">URL</span>
+        </div>
+        <div class="w-full flex flex-col space-y-1 text-sm sm:text-base mb-24 sm:mb-0" id="webring-list">
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden fixed bottom-0 right-0 z-10 w-full p-6 lg:w-1/2 sm:flex flex-col space-y-2">
+      <label for="search" class="sr-only">Search the webring</label>
+      <div class="search-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10.5 10.5L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <input type="search" id="search" name="search" placeholder="Search by name, year or url…"
+          autocomplete="off" spellcheck="false"
+          class="search-input font-latinMonoCaps text-sm" />
+        <span id="search-count" class="search-count" aria-live="polite" hidden></span>
+        <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div id="webring-chart" class="border border-mustard-500" role="img" aria-label="Interactive webring graph showing connections between member sites">
+        <div id="chart-container" class="h-[24rem] lg:h-[32rem]"></div>
+      </div>
+    </div>
+
+  </main>
+  <div x-data="mobileDrawer()" x-init="init()" class="sm:hidden" @keydown.escape.window="close()">
+    <div class="drawer-backdrop" :class="{ 'is-visible': backdropVisible, 'is-dragging': dragging }" @click="close()"></div>
+
+    <footer x-ref="drawer"
+      class="mobile-drawer bg-mustard-100 text-burgundy-500 border-t border-mustard-500 overflow-hidden"
+      :class="{ 'is-dragging': dragging }">
+
+      <!-- Drag zone + collapsed bar -->
+      <div class="drawer-handle-zone flex flex-col items-center"
+        @touchstart.passive="onTouchStart($event)"
+        @touchmove.prevent="onTouchMove($event)"
+        @touchend.passive="onTouchEnd($event)"
+        @mousedown.prevent="onMouseDown($event)">
+        <div class="drawer-handle"></div>
+      </div>
+
+      <div class="px-3 pb-3">
+        <div class="w-full flex justify-between items-center">
+          <button @click="toggle()"
+            class="font-latinMonoRegular text-burgundy-500 flex space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500"
+            :aria-expanded="open">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"
+              class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+              <path d="M7 2L13 10H1L7 2Z" fill="#330072"/>
+            </svg>
+            <span x-text="open ? 'CLOSE' : 'MORE INFO'" class="text-sm"></span>
+          </button>
+          <div class="flex items-center gap-2 leading-none">
+            <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
+              class="font-latinMonoCondOblique text-burgundy-400 underline underline-offset-2 decoration-burgundy-400/40 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-burgundy-500 hover:decoration-burgundy-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500 focus-visible:rounded-sm">what's a webring?</a>
+            <span class="text-burgundy-400/30 text-xs" aria-hidden="true">/</span>
+            <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
+              class="font-latinMonoCondOblique text-burgundy-400 underline underline-offset-2 decoration-burgundy-400/40 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-burgundy-500 hover:decoration-burgundy-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500 focus-visible:rounded-sm">how can i join?</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer body -->
+      <div class="px-3 pb-4">
+        <p class="w-full font-latinMonoRegular leading-tight text-sm">
+          This webring brings together students and alumni from
+          <a class="text-mustard-500 underline" href="https://www.wlu.ca/">Wilfrid Laurier University</a>
+          who are building thoughtful work on the web. It is a simple way to explore the Laurier CS community and find
+          the people behind it. If you belong here,
+          <a class="text-mustard-500 underline" href="https://github.com/your-org/laurier-webring">open PRs</a>.)
+        </p>
+        <div id="webring-chart-mobile" class="w-full border border-mustard-500 mt-3" role="img" aria-label="Interactive webring graph">
+          <div id="chart-container-mobile" class="h-[14rem]"></div>
+        </div>
+        <div class="mt-3 inline-block bg-mustard-100 border border-mustard-500 px-3 py-2">
+          <img src="webAssets/logo.png" class="h-6 w-auto" alt="Laurier Webring logo" width="120" height="24" />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    function mobileDrawer() {
+      return {
+        open: false,
+        dragging: false,
+        backdropVisible: false,
+        startY: 0,
+        currentY: 0,
+        startTime: 0,
+        closedOffset: 0,
+        dragDelta: 0,
+
+        init() {
+          this.$nextTick(() => {
+            this.closedOffset = this.getClosedOffset();
+            this.setPosition(this.closedOffset);
+          });
+          window.addEventListener('mousemove', (e) => this.onMouseMove(e));
+          window.addEventListener('mouseup', (e) => this.onMouseUp(e));
+        },
+
+        getClosedOffset() {
+          const el = this.$refs.drawer;
+          if (!el) return 300;
+          const collapsedHeight = 72;
+          return el.offsetHeight - collapsedHeight;
+        },
+
+        setPosition(y) {
+          const el = this.$refs.drawer;
+          if (!el) return;
+          const clamped = Math.max(0, y);
+          el.style.setProperty('--drawer-y', clamped + 'px');
+          const progress = 1 - (clamped / (this.closedOffset || 1));
+          this.backdropVisible = progress > 0.05;
+        },
+
+        snapTo(targetOpen) {
+          this.open = targetOpen;
+          this.dragging = false;
+          const target = targetOpen ? 0 : this.closedOffset;
+          this.setPosition(target);
+          this.backdropVisible = targetOpen;
+        },
+
+        toggle() {
+          this.closedOffset = this.getClosedOffset();
+          this.snapTo(!this.open);
+        },
+
+        close() {
+          this.closedOffset = this.getClosedOffset();
+          this.snapTo(false);
+        },
+
+        onTouchStart(e) {
+          if (e.touches.length !== 1) return;
+          this.beginDrag(e.touches[0].clientY);
+        },
+
+        onTouchMove(e) {
+          if (!this.dragging) return;
+          this.updateDrag(e.touches[0].clientY);
+        },
+
+        onTouchEnd(e) {
+          if (!this.dragging) return;
+          this.endDrag();
+        },
+
+        onMouseDown(e) {
+          this.beginDrag(e.clientY);
+        },
+
+        onMouseMove(e) {
+          if (!this.dragging) return;
+          e.preventDefault();
+          this.updateDrag(e.clientY);
+        },
+
+        onMouseUp(e) {
+          if (!this.dragging) return;
+          this.endDrag();
+        },
+
+        beginDrag(y) {
+          this.closedOffset = this.getClosedOffset();
+          this.dragging = true;
+          this.startY = y;
+          this.startTime = Date.now();
+          this.dragDelta = 0;
+          document.body.style.userSelect = 'none';
+        },
+
+        updateDrag(y) {
+          const currentOffset = this.open ? 0 : this.closedOffset;
+          this.dragDelta = y - this.startY;
+          const newY = currentOffset + this.dragDelta;
+          this.setPosition(newY);
+        },
+
+        endDrag() {
+          document.body.style.userSelect = '';
+          this.dragging = false;
+
+          const elapsed = Date.now() - this.startTime;
+          const velocity = this.dragDelta / Math.max(elapsed, 1);
+          const currentOffset = this.open ? 0 : this.closedOffset;
+          const finalY = currentOffset + this.dragDelta;
+          const midpoint = this.closedOffset / 2;
+
+          const isFlickDown = velocity > 0.3;
+          const isFlickUp = velocity < -0.3;
+
+          if (isFlickUp) {
+            this.snapTo(true);
+          } else if (isFlickDown) {
+            this.snapTo(false);
+          } else {
+            this.snapTo(finalY < midpoint);
+          }
+        }
+      };
+    }
+  </script>
+
+  <nav class="hidden sm:flex fixed top-6 right-6 flex-col items-end gap-1.5 z-10" aria-label="About links">
+    <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
+      class="font-latinMonoCondOblique text-sm text-mustard-400 italic underline underline-offset-2 decoration-mustard-400/40 transition-colors duration-150 hover:text-mustard-100 hover:decoration-mustard-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard-400 focus-visible:rounded-sm">what's a webring?</a>
+    <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
+      class="font-latinMonoCondOblique text-sm text-mustard-400 italic underline underline-offset-2 decoration-mustard-400/40 transition-colors duration-150 hover:text-mustard-100 hover:decoration-mustard-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard-400 focus-visible:rounded-sm">how can i join?</a>
+  </nav>
+</body>
+
+</html>
