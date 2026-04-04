@@ -1,3 +1,5 @@
+import { webringData } from "../data/sites.js";
+
 let mobileExists = false,
   desktopExists = false;
 
@@ -23,9 +25,9 @@ function makeGraph(containerId) {
   const height = container.clientHeight;
 
   const nodeRadius = 8;
-  const defaultNodeColor = "#F2A900";
-  const highlighedNodeColor = "#330072";
-  const defaultEdgeColor = "#94E1FF";
+  const defaultNodeColor = "#D4C0FF";
+  const highlighedNodeColor = "#3B0A78";
+  const defaultEdgeColor = "#CDB7F3";
 
   const svg = d3
     .select(`#${containerId}`)
@@ -35,7 +37,7 @@ function makeGraph(containerId) {
     .attr("viewBox", `0 0 ${width} ${height}`)
     .attr("role", "graphics-document")
     .attr("aria-label", "Interactive webring graph — drag to rearrange, click nodes to visit sites")
-    .style("background-color", "#FFF7E0")
+    .style("background-color", "rgba(255, 255, 255, 0.72)")
     .style("cursor", "move");
 
   const g = svg.append("g");
@@ -374,13 +376,13 @@ function makeGraph(containerId) {
     .attr("id", "stats-display")
     .attr("x", 10)
     .attr("y", height - 13)
-    .attr("fill", "#FFF7E0")
+    .attr("fill", "#3B0A78")
     .attr("font-size", "1rem");
 
   const statsBackground = svg
     .append("rect")
     .attr("id", "stats-background")
-    .attr("fill", "#330072")
+    .attr("fill", "#FFFDF9")
     .attr("opacity", 0.85)
     .attr("x", 5)
     .attr("y", height - 30)

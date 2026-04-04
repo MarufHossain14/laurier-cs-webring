@@ -46,132 +46,23 @@
   <link rel="preconnect" href="https://d3js.org" crossorigin>
   <script src="//unpkg.com/alpinejs" defer></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
-  <!-- ↓↓↓ EDIT THIS LIST TO ADD SITES ↓↓↓ -->
-  <script>
-    const webringData = {
-      "sites": [
-        {
-          "name": "Manahil Chaudahry",
-          "year": 2027,
-          "website": "https://manahilchaudahry.dev"
-        },
-        {
-          "name": "Nabiha Idrees",
-          "year": 2027,
-          "website": "https://nabihaidrees.com"
-        },
-        {
-          "name": "Afeefa Malik",
-          "year": 2027,
-          "website": "https://afeefamalik.dev"
-        },
-        {
-          "name": "Maanay Shaikh",
-          "year": 2027,
-          "website": "https://maanayshaikh.com"
-        },
-        {
-          "name": "Yahya Khan",
-          "year": 2027,
-          "website": "https://yahyakhan.dev"
-        },
-        {
-          "name": "Maaid Abdullah",
-          "year": 2027,
-          "website": "https://maaidabdullah.com"
-        },
-        {
-          "name": "Mona Eletr",
-          "year": 2027,
-          "website": "https://monaeletr.dev"
-        },
-        {
-          "name": "Razan Mohamed",
-          "year": 2027,
-          "website": "https://razanmohamed.com"
-        },
-        {
-          "name": "Aleena Rashid",
-          "year": 2027,
-          "website": "https://aleenarashid.dev"
-        },
-        {
-          "name": "Yumna Khusro",
-          "year": 2027,
-          "website": "https://yumnakhusro.com"
-        },
-        {
-          "name": "Shermeen Syeda",
-          "year": 2027,
-          "website": "https://shermeensyeda.dev"
-        },
-        {
-          "name": "Yaseen Elyamani",
-          "year": 2027,
-          "website": "https://yaseenelyamani.com"
-        },
-        {
-          "name": "Naaz Habibi",
-          "year": 2027,
-          "website": "https://naazhabibi.dev"
-        },
-        {
-          "name": "Hamza Siddiqui",
-          "year": 2027,
-          "website": "https://hamzasiddiqui.com"
-        },
-        {
-          "name": "Aayesha Peera",
-          "year": 2027,
-          "website": "https://aayeshapeera.dev"
-        },
-        {
-          "name": "Subhan Ahmed",
-          "year": 2027,
-          "website": "https://subhanahmed.com"
-        },
-        {
-          "name": "Amber Naseem Malik",
-          "year": 2027,
-          "website": "https://ambernaseemmalik.dev"
-        },
-        {
-          "name": "Menna saad",
-          "year": 2027,
-          "website": "https://mennasaad.com"
-        },
-        {
-          "name": "Mahrosh Chaudhry",
-          "year": 2027,
-          "website": "https://mahroshchaudhry.dev"
-        },
-        {
-          "name": "Aamna Murtaza",
-          "year": 2027,
-          "website": "https://aamnamurtaza.com"
-        },
-        // ↑ ADD YOUR SITE ABOVE ↑
-        // https://github.com/your-org/laurier-webring
-      ]
-    };
-  </script>
-  <!-- ↑↑↑ -->
+
   <script src="./javascript/helpers.js" type="module"></script>
   <script src="./javascript/script.js" type="module"></script>
-  <script src="./javascript/d3-ring-chart.js" defer></script>
+  <script src="./javascript/d3-ring-chart.js" type="module"></script>
 </head>
 
-<body class="bg-burgundy-500">
-  <a href="#webring-list" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-mustard-500 focus:text-burgundy-500 focus:px-4 focus:py-2 focus:font-latinMonoCaps">Skip to webring list</a>
-  <main class="relative text-mustard-100 px-2 py-6 sm:p-6 sm:min-h-[100vh] sm:w-[100vw] overflow-x-hidden">
-    <div class="hidden sm:block fixed top-0 right-0 w-[36rem] opacity-20 pointer-events-none -z-10">
+<body class="bg-ivory-50 text-plum-500">
+  <a href="#webring-list" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-plum-500 focus:text-white focus:px-4 focus:py-2 focus:font-latinMonoCaps">Skip to webring list</a>
+  <main class="relative px-2 py-6 sm:p-6 sm:min-h-[100vh] sm:w-[100vw] overflow-x-hidden bg-[radial-gradient(circle_at_top_left,_rgba(232,218,255,0.95),_rgba(255,253,249,0.94)_38%,_rgba(255,248,238,0.98)_100%)]">
+    <div class="hidden sm:block fixed top-0 right-0 w-[36rem] opacity-18 pointer-events-none -z-10">
       <img src="webAssets/branding/goldenhawkbg.svg" alt="" aria-hidden="true" class="w-full h-auto" />
     </div>
-    <div class="sm:hidden fixed top-24 left-1/2 -translate-x-1/2 w-72 opacity-15 pointer-events-none -z-10">
+    <div class="sm:hidden fixed top-24 left-1/2 -translate-x-1/2 w-72 opacity-12 pointer-events-none -z-10">
       <img src="webAssets/branding/laurier-goldenhawk.svg" alt="" aria-hidden="true" class="w-full h-auto" />
     </div>
     <header class="hidden sm:block mb-6">
-      <div class="inline-block bg-mustard-100 border border-mustard-500 px-3 py-2.5">
+      <div class="inline-block rounded-2xl bg-white/80 border border-lilac-100 px-3 py-2.5 shadow-[0_10px_30px_rgba(59,10,120,0.08)] backdrop-blur">
         <img src="webAssets/logo.png" alt="Laurier Webring logo" width="220" height="32" class="h-8 w-auto" />
       </div>
     </header>
@@ -195,26 +86,26 @@
     </div>
     <div class="w-full sm:w-3/5 lg:w-2/5">
       <h1 class="sr-only">CS Webring &mdash; Wilfrid Laurier University</h1>
-      <p class="hidden sm:block font-latinRoman mt-10 leading-tight" style="text-wrap: balance">
+      <p class=" font-latinRoman mt-10 leading-tight" style="text-wrap: balance">
         This webring brings together students and alumni from
-        <a class="text-mustard-500 underline" href="https://www.wlu.ca/" target="_blank">Wilfrid Laurier University</a>
+        <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://www.wlu.ca/" target="_blank">Wilfrid Laurier University</a>
         who are building thoughtful work on the web, from portfolios and experiments to research and side projects.
       </p>
-      <p class="hidden sm:block font-latinRoman mt-4 leading-tight" style="text-wrap: balance">
+      <p class="font-latinRoman mt-4 leading-tight" style="text-wrap: balance">
         It is part directory, part community map, and part excuse to make discovering Laurier CS people a little more
         fun. If you belong here,
-        <a class="text-mustard-500 underline" href="https://github.com/your-org/laurier-webring">open PRs</a>).
+        <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://github.com/your-org/laurier-webring">open PRs</a>).
       </p>
       <div>
-        <div class="grid grid-cols-12 sm:grid-cols-6 gap-3 sm:gap-6 mb-6 mt-16 border-b border-mustard-500/30 pb-3">
+        <div class="grid grid-cols-12 sm:grid-cols-6 gap-3 sm:gap-6 mb-6 mt-16 border-b border-lilac-100 pb-3">
           <span
-            class="col-span-5 sm:col-span-2 text-left font-latinRomanDunhillOblique text-mustard-500 text-lg italic">NAME</span>
+            class="col-span-5 sm:col-span-2 text-left font-latinRomanDunhillOblique text-plum-400 text-lg italic">NAME</span>
           <span
-            class="col-span-2 sm:col-span-1 text-right font-latinRomanDunhillOblique text-mustard-500 text-lg italic">YEAR</span>
+            class="col-span-2 sm:col-span-1 text-right font-latinRomanDunhillOblique text-plum-400 text-lg italic">YEAR</span>
           <span
-            class="col-span-5 sm:col-span-3 text-left font-latinRomanDunhillOblique text-mustard-500 text-lg italic">URL</span>
+            class="col-span-5 sm:col-span-3 text-left font-latinRomanDunhillOblique text-plum-400 text-lg italic">URL</span>
         </div>
-        <div class="w-full flex flex-col space-y-1 text-sm sm:text-base mb-24 sm:mb-0" id="webring-list">
+        <div class="w-full flex flex-col space-y-1 text-sm sm:text-base mb-24 sm:mb-0 overflow-y-auto" style="max-height: 16rem;" id="webring-list">
         </div>
       </div>
     </div>
@@ -236,7 +127,7 @@
           </svg>
         </button>
       </div>
-      <div id="webring-chart" class="border border-mustard-500" role="img" aria-label="Interactive webring graph showing connections between member sites">
+      <div id="webring-chart" class="border border-lilac-100 rounded-2xl bg-white/75 shadow-[0_16px_40px_rgba(59,10,120,0.1)] backdrop-blur" role="img" aria-label="Interactive webring graph showing connections between member sites">
         <div id="chart-container" class="h-[24rem] lg:h-[32rem]"></div>
       </div>
     </div>
@@ -246,7 +137,7 @@
     <div class="drawer-backdrop" :class="{ 'is-visible': backdropVisible, 'is-dragging': dragging }" @click="close()"></div>
 
     <footer x-ref="drawer"
-      class="mobile-drawer bg-mustard-100 text-burgundy-500 border-t border-mustard-500 overflow-hidden"
+      class="mobile-drawer bg-white/95 text-plum-500 border-t border-lilac-100 overflow-hidden"
       :class="{ 'is-dragging': dragging }">
 
       <!-- Drag zone + collapsed bar -->
@@ -261,37 +152,37 @@
       <div class="px-3 pb-3">
         <div class="w-full flex justify-between items-center">
           <button @click="toggle()"
-            class="font-latinMonoRegular text-burgundy-500 flex space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500"
+            class="font-latinMonoRegular text-plum-500 flex space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
             :aria-expanded="open">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"
               class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
-              <path d="M7 2L13 10H1L7 2Z" fill="#330072"/>
+              <path d="M7 2L13 10H1L7 2Z" fill="#3B0A78"/>
             </svg>
             <span x-text="open ? 'CLOSE' : 'MORE INFO'" class="text-sm"></span>
           </button>
           <div class="flex items-center gap-2 leading-none">
             <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
-              class="font-latinMonoCondOblique text-burgundy-400 underline underline-offset-2 decoration-burgundy-400/40 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-burgundy-500 hover:decoration-burgundy-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500 focus-visible:rounded-sm">what's a webring?</a>
-            <span class="text-burgundy-400/30 text-xs" aria-hidden="true">/</span>
+              class="font-latinMonoCondOblique text-plum-400 underline underline-offset-2 decoration-plum-200/70 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">what's a webring?</a>
+            <span class="text-plum-200 text-xs" aria-hidden="true">/</span>
             <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
-              class="font-latinMonoCondOblique text-burgundy-400 underline underline-offset-2 decoration-burgundy-400/40 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-burgundy-500 hover:decoration-burgundy-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy-500 focus-visible:rounded-sm">how can i join?</a>
+              class="font-latinMonoCondOblique text-plum-400 underline underline-offset-2 decoration-plum-200/70 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">how can i join?</a>
           </div>
         </div>
       </div>
 
       <!-- Drawer body -->
       <div class="px-3 pb-4">
-        <p class="w-full font-latinMonoRegular leading-tight text-sm">
+        <!-- <p class="w-full font-latinMonoRegular leading-tight text-sm">
           This webring brings together students and alumni from
-          <a class="text-mustard-500 underline" href="https://www.wlu.ca/">Wilfrid Laurier University</a>
+          <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://www.wlu.ca/">Wilfrid Laurier University</a>
           who are building thoughtful work on the web. It is a simple way to explore the Laurier CS community and find
           the people behind it. If you belong here,
-          <a class="text-mustard-500 underline" href="https://github.com/your-org/laurier-webring">open PRs</a>.)
-        </p>
-        <div id="webring-chart-mobile" class="w-full border border-mustard-500 mt-3" role="img" aria-label="Interactive webring graph">
+          <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://github.com/your-org/laurier-webring">open PRs</a>.)
+        </p> -->
+        <div id="webring-chart-mobile" class="w-full border border-lilac-100 mt-3 rounded-2xl bg-white/75 shadow-[0_14px_32px_rgba(59,10,120,0.08)] backdrop-blur" role="img" aria-label="Interactive webring graph">
           <div id="chart-container-mobile" class="h-[14rem]"></div>
         </div>
-        <div class="mt-3 inline-block bg-mustard-100 border border-mustard-500 px-3 py-2">
+        <div class="mt-3 inline-block bg-white/90 border border-lilac-100 px-3 py-2 rounded-2xl shadow-[0_10px_24px_rgba(59,10,120,0.08)]">
           <img src="webAssets/logo.png" class="h-6 w-auto" alt="Laurier Webring logo" width="120" height="24" />
         </div>
       </div>
@@ -426,9 +317,9 @@
 
   <nav class="hidden sm:flex fixed top-6 right-6 flex-col items-end gap-1.5 z-10" aria-label="About links">
     <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
-      class="font-latinMonoCondOblique text-sm text-mustard-400 italic underline underline-offset-2 decoration-mustard-400/40 transition-colors duration-150 hover:text-mustard-100 hover:decoration-mustard-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard-400 focus-visible:rounded-sm">what's a webring?</a>
+      class="font-latinMonoCondOblique text-sm text-plum-400 italic underline underline-offset-2 decoration-plum-200/70 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">what's a webring?</a>
     <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
-      class="font-latinMonoCondOblique text-sm text-mustard-400 italic underline underline-offset-2 decoration-mustard-400/40 transition-colors duration-150 hover:text-mustard-100 hover:decoration-mustard-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard-400 focus-visible:rounded-sm">how can i join?</a>
+      class="font-latinMonoCondOblique text-sm text-plum-400 italic underline underline-offset-2 decoration-plum-200/70 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">how can i join?</a>
   </nav>
 </body>
 

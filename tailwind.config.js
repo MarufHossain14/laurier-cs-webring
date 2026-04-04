@@ -12,6 +12,21 @@ module.exports = {
         latinRomanDunhillOblique: ['"Source Serif 4"', "ui-serif", "serif"],
       },
       colors: {
+        ivory: {
+          50: "#FFFDF9",
+          100: "#FFF8EE",
+          200: "#F6ECD8",
+        },
+        lilac: {
+          50: "#F6F0FF",
+          100: "#E9DAFF",
+          200: "#D4C0FF",
+        },
+        plum: {
+          500: "#3B0A78",
+          400: "#5B2CA3",
+          200: "#CDB7F3",
+        },
         mustard: {
           500: "#F2A900",
           400: "#FFD36A",

@@ -1,4 +1,7 @@
 import { fuzzyMatch, formatUrl } from "./helpers.js";
+import { webringData } from "../data/sites.js";
+import { renderWebringList } from "./features/webring-list.js";
+
 
 let logConsoleMessage = () => {
   console.log(
@@ -49,95 +52,8 @@ function updateSearchUI(inputId, term) {
   }
 }
 
-let createWebringList = (matchedSiteIndices, isSearching) => {
-  const webringList = document.getElementById("webring-list");
-  webringList.innerHTML = "";
 
-  if (isSearching && matchedSiteIndices.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "font-latinMonoRegular text-mustard-500/50 py-6 text-center text-sm";
-    empty.textContent = "No sites found\u2026";
-    empty.setAttribute("role", "status");
-    webringList.appendChild(empty);
-    return;
-  }
 
-  let firstHighlightedItem = null;
-
-  webringData.sites.forEach((site, index) => {
-    const displayUrl = formatUrl(site.website);
-    const isMatch = matchedSiteIndices.includes(index);
-    const isDimmed = isSearching && !isMatch;
-    const isOdd = index % 2 === 1;
-
-    const listItem = document.createElement("a");
-    listItem.href = site.website;
-    listItem.target = "_blank";
-    listItem.rel = "noopener";
-    listItem.className =
-      "grid grid-cols-12 sm:grid-cols-6 gap-3 sm:gap-6 py-1 -mx-1 px-1 rounded-sm transition-colors duration-150 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mustard-500";
-
-    if (isSearching && isMatch) {
-      listItem.className += " bg-mustard-500";
-    } else if (!isSearching) {
-      listItem.className += " hover:bg-mustard-500/20";
-      if (isOdd) {
-        listItem.className += " bg-mustard-500/5";
-      }
-    }
-
-    if (isDimmed) {
-      listItem.className += " webring-item-dimmed";
-    }
-
-    if (firstHighlightedItem === null && isSearching && isMatch) {
-      firstHighlightedItem = listItem;
-    }
-
-    const name = document.createElement("span");
-    name.className = "col-span-5 sm:col-span-2 font-latinRomanCaps truncate";
-    name.title = site.name;
-    name.textContent = site.name;
-    if (isSearching && isMatch) {
-      name.className += " text-burgundy-500";
-    } else {
-      name.className += " text-mustard-500";
-    }
-
-    const year = document.createElement("span");
-    year.className = "col-span-2 sm:col-span-1 text-right font-latinRoman";
-    year.style.fontVariantNumeric = "tabular-nums";
-    year.textContent = site.year;
-    if (isSearching && isMatch) {
-      year.className += " text-burgundy-500";
-    }
-
-    const url = document.createElement("span");
-    url.className =
-      "col-span-5 sm:col-span-3 font-latinMonoRegular underline truncate";
-    url.title = site.website;
-    url.textContent = displayUrl;
-    if (isSearching && isMatch) {
-      url.className += " text-burgundy-500";
-    } else {
-      url.className += " text-mustard-400";
-    }
-
-    listItem.appendChild(name);
-    listItem.appendChild(year);
-    listItem.appendChild(url);
-    webringList.appendChild(listItem);
-  });
-
-  if (firstHighlightedItem) {
-    setTimeout(() => {
-      firstHighlightedItem.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 100);
-  }
-};
 
 function handleUrlFragment(searchInput) {
   const fragment = window.location.hash.slice(1);
@@ -160,11 +76,19 @@ function filterWebring(searchTerm) {
     }
   });
 
-  createWebringList(
-    isSearching ? matchedSiteIndices : webringData.sites.map((_, i) => i),
-    isSearching
-  );
+  renderWebringList({
+    container: document.getElementById("webring-list"),
+    sites: webringData.sites,
+    matchedSiteIndices: isSearching
+      ? matchedSiteIndices
+      : webringData.sites.map((_, i) => i),
+    isSearching,
+  });
 }
+
+
+ 
+
 
 function clearSearch(inputId) {
   const input = document.getElementById(inputId);
@@ -244,10 +168,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileInput = document.getElementById("search-mobile");
 
   logConsoleMessage();
-  createWebringList(
-    webringData.sites.map((_, i) => i),
-    false
-  );
+  renderWebringList({
+  container: document.getElementById("webring-list"),
+  sites: webringData.sites,
+  matchedSiteIndices: webringData.sites.map((_, i) => i),
+  isSearching: false,
+});
+
   handleUrlFragment(desktopInput);
   handleUrlFragment(mobileInput);
 
@@ -270,4 +197,6 @@ document.addEventListener("DOMContentLoaded", () => {
     handleUrlFragment(mobileInput);
   });
   window.addEventListener("hashchange", navigateWebring);
+
+
 });
