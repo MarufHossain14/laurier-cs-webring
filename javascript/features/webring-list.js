@@ -1,29 +1,27 @@
-import {formatUrl} from "../helpers.js";
+import { formatUrl } from "../domain/sites.js";
 export function renderWebringList({
-    container,
-    sites,
-    matchedSiteIndices,
-    isSearching,
+  container,
+  sites,
+  matchedSiteIndices,
+  isSearching,
 }) {
-    container.innerHTML = "";
+  container.innerHTML = "";
 
-    //If we're searching and there are no matches, show a message
-    if (isSearching && matchedSiteIndices.length === 0) {
-        const empty = document.createElement("p");
-      empty.className = "font-latinMonoRegular text-plum-400/60 py-6 text-center text-sm";
-        empty.textContent = "No sites found...";
-        container.appendChild(empty);
-        return;
-    }
+  if (isSearching && matchedSiteIndices.length === 0) {
+    const empty = document.createElement("p");
+    empty.className =
+      "font-latinMonoRegular text-plum-400/60 py-6 text-center text-sm";
+    empty.textContent = "No sites found...";
+    container.appendChild(empty);
+    return;
+  }
 
-      let firstHighlightedItem = null;
+  let firstHighlightedItem = null;
 
-      // Loop through all sites and create list items
-    sites.forEach((site, index) => {
+  sites.forEach((site, index) => {
     const displayUrl = formatUrl(site.website);
     const isMatch = matchedSiteIndices.includes(index);
     const isDimmed = isSearching && !isMatch;
-    // const isOdd = index % 2 === 1;
 
     const listItem = document.createElement("a");
     listItem.href = site.website;
@@ -84,16 +82,11 @@ export function renderWebringList({
   });
 
   if (firstHighlightedItem) {
-    setTimeout(() => {
+    window.setTimeout(() => {
       firstHighlightedItem.scrollIntoView({
         behavior: "smooth",
         block: "center",
       });
     }, 100);
   }
-
 }
-
-
-
-  

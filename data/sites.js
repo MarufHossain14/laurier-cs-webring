@@ -109,6 +109,6 @@ export const webringData = {
        
    
         // ↑ ADD YOUR SITE ABOVE ↑
-        // https://github.com/your-org/laurier-webring
+        // https://github.com/MarufHossain14/laurier-cs-webring
       ]
     };

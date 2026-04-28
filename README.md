@@ -18,7 +18,7 @@ It also includes a searchable directory and a small visual graph of the ring.
 
 There is no public GitHub workflow wired up yet, so for now sites are added by editing the repo directly.
 
-Open [index.html](/home/maruf/labs/uwatering/index.html) and update the `webringData.sites` array near the top of the file:
+Open `data/sites.js` and update the `webringData.sites` array:
 
 ```js
 const webringData = {
@@ -81,14 +81,14 @@ Replace `BASE` with the deployed site URL once you have one. For local testing, 
 
 If you want to host the icon yourself, copy one of these Laurier-based files from the repo:
 
-- [icon.black.svg](/home/maruf/labs/uwatering/icon.black.svg)
-- [icon.white.svg](/home/maruf/labs/uwatering/icon.white.svg)
-- [icon.red.svg](/home/maruf/labs/uwatering/icon.red.svg)
-- [webAssets/wlu-icon.svg](/home/maruf/labs/uwatering/webAssets/wlu-icon.svg)
+- `icon.black.svg`
+- `icon.white.svg`
+- `icon.red.svg`
+- `webAssets/wlu-icon.svg`
 
 The monochrome `icon.*.svg` files are Golden Hawk variants, not the old Waterloo lion anymore.
 
-For a typed React version of the mark, see [icon.custom.tsx](/home/maruf/labs/uwatering/icon.custom.tsx).
+For a typed React version of the mark, see `icon.custom.tsx`.
 
 ## Local preview
 
@@ -112,11 +112,13 @@ npx tailwindcss -i ./css/input.css -o ./css/output.css
 
 ## Project structure
 
-- [index.html](/home/maruf/labs/uwatering/index.html): page markup and the inline `webringData` list
-- [javascript/script.js](/home/maruf/labs/uwatering/javascript/script.js): search, list rendering, and ring navigation
-- [javascript/d3-ring-chart.js](/home/maruf/labs/uwatering/javascript/d3-ring-chart.js): ring visualization
-- [css/input.css](/home/maruf/labs/uwatering/css/input.css): Tailwind source styles
-- [css/output.css](/home/maruf/labs/uwatering/css/output.css): built stylesheet
+- `data/sites.js`: the webring dataset
+- `javascript/script.js`: page wiring for search, hash state, and ring navigation
+- `javascript/domain/sites.js`: shared site matching and navigation helpers
+- `javascript/features/ring-chart.js`: ring visualization module
+- `javascript/features/mobile-drawer.js`: Alpine-powered mobile drawer behavior
+- `css/input.css`: Tailwind source styles
+- `css/output.css`: built stylesheet
 
 ## Who can join?
 

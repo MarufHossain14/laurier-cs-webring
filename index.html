@@ -44,12 +44,11 @@
   <!-- JS sources -->
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://d3js.org" crossorigin>
+  <script src="./javascript/features/mobile-drawer.js" defer></script>
   <script src="//unpkg.com/alpinejs" defer></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
 
-  <script src="./javascript/helpers.js" type="module"></script>
   <script src="./javascript/script.js" type="module"></script>
-  <script src="./javascript/d3-ring-chart.js" type="module"></script>
 </head>
 
 <body class="bg-ivory-50 text-plum-500">
@@ -94,7 +93,7 @@
       <p class="font-latinRoman mt-4 leading-tight" style="text-wrap: balance">
         It is part directory, part community map, and part excuse to make discovering Laurier CS people a little more
         fun. If you belong here,
-        <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://github.com/your-org/laurier-webring">open PRs</a>).
+        <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://github.com/MarufHossain14/laurier-cs-webring">open PRs</a>.
       </p>
       <div>
         <div class="grid grid-cols-12 sm:grid-cols-6 gap-3 sm:gap-6 mb-6 mt-16 border-b border-lilac-100 pb-3">
@@ -153,18 +152,18 @@
         <div class="w-full flex justify-between items-center">
           <button @click="toggle()"
             class="font-latinMonoRegular text-plum-500 flex space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
-            :aria-expanded="open">
+            :aria-expanded="isOpen">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"
-              class="transition-transform duration-300" :class="open ? 'rotate-180' : ''">
+              class="transition-transform duration-300" :class="isOpen ? 'rotate-180' : ''">
               <path d="M7 2L13 10H1L7 2Z" fill="#3B0A78"/>
             </svg>
-            <span x-text="open ? 'CLOSE' : 'MORE INFO'" class="text-sm"></span>
+            <span x-text="isOpen ? 'CLOSE' : 'MORE INFO'" class="text-sm"></span>
           </button>
           <div class="flex items-center gap-2 leading-none">
             <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
               class="font-latinMonoCondOblique text-plum-400 underline underline-offset-2 decoration-plum-200/70 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">what's a webring?</a>
             <span class="text-plum-200 text-xs" aria-hidden="true">/</span>
-            <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
+            <a href="https://github.com/MarufHossain14/laurier-cs-webring#adding-a-site" target="_blank" rel="noopener"
               class="font-latinMonoCondOblique text-plum-400 underline underline-offset-2 decoration-plum-200/70 italic text-xs py-1 px-1 -mx-1 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">how can i join?</a>
           </div>
         </div>
@@ -172,13 +171,6 @@
 
       <!-- Drawer body -->
       <div class="px-3 pb-4">
-        <!-- <p class="w-full font-latinMonoRegular leading-tight text-sm">
-          This webring brings together students and alumni from
-          <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://www.wlu.ca/">Wilfrid Laurier University</a>
-          who are building thoughtful work on the web. It is a simple way to explore the Laurier CS community and find
-          the people behind it. If you belong here,
-          <a class="text-plum-400 underline decoration-plum-200 decoration-2 underline-offset-4" href="https://github.com/your-org/laurier-webring">open PRs</a>.)
-        </p> -->
         <div id="webring-chart-mobile" class="w-full border border-lilac-100 mt-3 rounded-2xl bg-white/75 shadow-[0_14px_32px_rgba(59,10,120,0.08)] backdrop-blur" role="img" aria-label="Interactive webring graph">
           <div id="chart-container-mobile" class="h-[14rem]"></div>
         </div>
@@ -189,136 +181,10 @@
     </footer>
   </div>
 
-  <script>
-    function mobileDrawer() {
-      return {
-        open: false,
-        dragging: false,
-        backdropVisible: false,
-        startY: 0,
-        currentY: 0,
-        startTime: 0,
-        closedOffset: 0,
-        dragDelta: 0,
-
-        init() {
-          this.$nextTick(() => {
-            this.closedOffset = this.getClosedOffset();
-            this.setPosition(this.closedOffset);
-          });
-          window.addEventListener('mousemove', (e) => this.onMouseMove(e));
-          window.addEventListener('mouseup', (e) => this.onMouseUp(e));
-        },
-
-        getClosedOffset() {
-          const el = this.$refs.drawer;
-          if (!el) return 300;
-          const collapsedHeight = 72;
-          return el.offsetHeight - collapsedHeight;
-        },
-
-        setPosition(y) {
-          const el = this.$refs.drawer;
-          if (!el) return;
-          const clamped = Math.max(0, y);
-          el.style.setProperty('--drawer-y', clamped + 'px');
-          const progress = 1 - (clamped / (this.closedOffset || 1));
-          this.backdropVisible = progress > 0.05;
-        },
-
-        snapTo(targetOpen) {
-          this.open = targetOpen;
-          this.dragging = false;
-          const target = targetOpen ? 0 : this.closedOffset;
-          this.setPosition(target);
-          this.backdropVisible = targetOpen;
-        },
-
-        toggle() {
-          this.closedOffset = this.getClosedOffset();
-          this.snapTo(!this.open);
-        },
-
-        close() {
-          this.closedOffset = this.getClosedOffset();
-          this.snapTo(false);
-        },
-
-        onTouchStart(e) {
-          if (e.touches.length !== 1) return;
-          this.beginDrag(e.touches[0].clientY);
-        },
-
-        onTouchMove(e) {
-          if (!this.dragging) return;
-          this.updateDrag(e.touches[0].clientY);
-        },
-
-        onTouchEnd(e) {
-          if (!this.dragging) return;
-          this.endDrag();
-        },
-
-        onMouseDown(e) {
-          this.beginDrag(e.clientY);
-        },
-
-        onMouseMove(e) {
-          if (!this.dragging) return;
-          e.preventDefault();
-          this.updateDrag(e.clientY);
-        },
-
-        onMouseUp(e) {
-          if (!this.dragging) return;
-          this.endDrag();
-        },
-
-        beginDrag(y) {
-          this.closedOffset = this.getClosedOffset();
-          this.dragging = true;
-          this.startY = y;
-          this.startTime = Date.now();
-          this.dragDelta = 0;
-          document.body.style.userSelect = 'none';
-        },
-
-        updateDrag(y) {
-          const currentOffset = this.open ? 0 : this.closedOffset;
-          this.dragDelta = y - this.startY;
-          const newY = currentOffset + this.dragDelta;
-          this.setPosition(newY);
-        },
-
-        endDrag() {
-          document.body.style.userSelect = '';
-          this.dragging = false;
-
-          const elapsed = Date.now() - this.startTime;
-          const velocity = this.dragDelta / Math.max(elapsed, 1);
-          const currentOffset = this.open ? 0 : this.closedOffset;
-          const finalY = currentOffset + this.dragDelta;
-          const midpoint = this.closedOffset / 2;
-
-          const isFlickDown = velocity > 0.3;
-          const isFlickUp = velocity < -0.3;
-
-          if (isFlickUp) {
-            this.snapTo(true);
-          } else if (isFlickDown) {
-            this.snapTo(false);
-          } else {
-            this.snapTo(finalY < midpoint);
-          }
-        }
-      };
-    }
-  </script>
-
   <nav class="hidden sm:flex fixed top-6 right-6 flex-col items-end gap-1.5 z-10" aria-label="About links">
     <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
       class="font-latinMonoCondOblique text-sm text-plum-400 italic underline underline-offset-2 decoration-plum-200/70 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">what's a webring?</a>
-    <a href="https://github.com/your-org/laurier-webring?tab=readme-ov-file#join-the-webring" target="_blank" rel="noopener"
+    <a href="https://github.com/MarufHossain14/laurier-cs-webring#adding-a-site" target="_blank" rel="noopener"
       class="font-latinMonoCondOblique text-sm text-plum-400 italic underline underline-offset-2 decoration-plum-200/70 transition-colors duration-150 hover:text-plum-500 hover:decoration-plum-400/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:rounded-sm">how can i join?</a>
   </nav>
 </body>

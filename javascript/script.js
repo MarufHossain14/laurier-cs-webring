@@ -1,24 +1,21 @@
-import { fuzzyMatch, formatUrl } from "./helpers.js";
 import { webringData } from "../data/sites.js";
+import { repoUrl } from "../data/site-config.js";
+import {
+  getMatchedSiteIndices,
+  getRingNavigationTarget,
+  parseHashFragment,
+} from "./domain/sites.js";
+import { initRingCharts } from "./features/ring-chart.js";
 import { renderWebringList } from "./features/webring-list.js";
 
-
-let logConsoleMessage = () => {
+function logConsoleMessage() {
   console.log(
     "%c\u{1F44B} Hey there" +
       "\n\n%cLooks like you're poking around in the console. Why not add your site to the webring?" +
-      "\n\n%c\u2192 https://github.com/your-org/laurier-webring",
+      `\n\n%c\u2192 ${repoUrl}`,
     "font-size: 18px; font-weight: bold; color: #FF3366;",
     "font-size: 14px; color: #00FF00;",
     "font-size: 14px; color: #3399FF; text-decoration: underline;"
-  );
-};
-
-function siteMatches(site, term) {
-  return (
-    site.name.toLowerCase().includes(term) ||
-    fuzzyMatch(site.website.toLowerCase(), term) ||
-    site.year.toString().includes(term)
   );
 }
 
@@ -30,7 +27,7 @@ function debounce(fn, ms) {
   };
 }
 
-function updateSearchUI(inputId, term) {
+function updateSearchUI(inputId, term, matchedCount, totalCount) {
   const countEl = document.getElementById(
     inputId === "search" ? "search-count" : "search-count-mobile"
   );
@@ -39,11 +36,7 @@ function updateSearchUI(inputId, term) {
   );
 
   if (term.length > 0) {
-    const total = webringData.sites.length;
-    const matched = webringData.sites.filter((s) =>
-      siteMatches(s, term.toLowerCase())
-    ).length;
-    countEl.textContent = `${matched}/${total}`;
+    countEl.textContent = `${matchedCount}/${totalCount}`;
     countEl.hidden = false;
     clearBtn.hidden = false;
   } else {
@@ -52,101 +45,59 @@ function updateSearchUI(inputId, term) {
   }
 }
 
-
-
-
-function handleUrlFragment(searchInput) {
-  const fragment = window.location.hash.slice(1);
-  if (fragment) {
-    searchInput.value = decodeURIComponent(fragment);
-    filterWebring(fragment);
-    const searchEvent = new Event("input");
-    searchInput.dispatchEvent(searchEvent);
-  }
+function setInputValues(value) {
+  ["search", "search-mobile"].forEach((inputId) => {
+    const input = document.getElementById(inputId);
+    if (input && input.value !== value) {
+      input.value = value;
+    }
+  });
 }
 
 function filterWebring(searchTerm) {
-  const searchLower = searchTerm.toLowerCase();
   const isSearching = searchTerm.length > 0;
-  const matchedSiteIndices = [];
-
-  webringData.sites.forEach((site, index) => {
-    if (!isSearching || siteMatches(site, searchLower)) {
-      matchedSiteIndices.push(index);
-    }
-  });
+  const matchedSiteIndices = getMatchedSiteIndices(webringData.sites, searchTerm);
 
   renderWebringList({
     container: document.getElementById("webring-list"),
     sites: webringData.sites,
-    matchedSiteIndices: isSearching
-      ? matchedSiteIndices
-      : webringData.sites.map((_, i) => i),
+    matchedSiteIndices,
     isSearching,
   });
+
+  return matchedSiteIndices;
 }
 
+function applySearch(value, chartController) {
+  const matchedSiteIndices = filterWebring(value);
+  const totalCount = webringData.sites.length;
 
- 
+  ["search", "search-mobile"].forEach((inputId) => {
+    updateSearchUI(inputId, value, matchedSiteIndices.length, totalCount);
+  });
 
+  chartController.updateSearch(value);
+}
 
-function clearSearch(inputId) {
+const debouncedSearch = debounce((value, chartController) => {
+  applySearch(value, chartController);
+}, 120);
+
+function clearSearch(inputId, chartController) {
   const input = document.getElementById(inputId);
   input.value = "";
   input.focus();
-  onSearchInput("", inputId);
+  setInputValues("");
+  applySearch("", chartController);
 }
 
-function syncInputs(value, sourceId) {
-  const otherId = sourceId === "search" ? "search-mobile" : "search";
-  const otherInput = document.getElementById(otherId);
-  if (otherInput && otherInput.value !== value) {
-    otherInput.value = value;
-    updateSearchUI(otherId, value);
-  }
-}
-
-function onSearchInput(value, sourceId) {
-  filterWebring(value);
-  updateSearchUI(sourceId, value);
-  syncInputs(value, sourceId);
-
-  if (typeof window.highlightChartNodes === "function") {
-    window.highlightChartNodes(value);
-  }
-}
-
-const debouncedSearch = debounce((value, sourceId) => {
-  onSearchInput(value, sourceId);
-}, 120);
-
-let navigateWebring = () => {
-  const fragment = window.location.hash.slice(1);
-  if (!fragment.includes("?")) return;
-
-  const [currentSite, query] = fragment.split("?");
-  const params = new URLSearchParams(query);
-  const nav = params.get("nav");
-  const navTrimmed = nav ? nav.replace(/\/+$/, "").trim() : "";
-  if (!nav || !["next", "prev"].includes(navTrimmed)) return;
-
-  const match = webringData.sites.filter((site) =>
-    fuzzyMatch(currentSite, site.website)
+function navigateWebring() {
+  const targetSite = getRingNavigationTarget(
+    webringData.sites,
+    parseHashFragment()
   );
-  if (match.length === 0) return;
-  if (match.length > 1) {
-    throw new Error(
-      `Cannot calculate navigation state because multiple URLs matched ${currentSite}`
-    );
-  }
 
-  const currIndex = webringData.sites.findIndex((site) =>
-    fuzzyMatch(currentSite, site.website)
-  );
-  const increment = navTrimmed === "next" ? 1 : -1;
-  let newIndex = (currIndex + increment) % webringData.sites.length;
-  if (newIndex < 0) newIndex = webringData.sites.length - 1;
-  if (!webringData.sites[newIndex]) return;
+  if (!targetSite) return;
 
   const redirectEl = document.querySelector("main") || document.body;
   redirectEl.textContent = "";
@@ -157,46 +108,58 @@ let navigateWebring = () => {
   msg.setAttribute("aria-live", "polite");
   redirectEl.appendChild(msg);
 
-  window.location.href = webringData.sites[newIndex].website;
-};
+  window.location.href = targetSite.website;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   if (window.location.hash.includes("?nav=")) {
     navigateWebring();
+    return;
   }
+
   const desktopInput = document.getElementById("search");
   const mobileInput = document.getElementById("search-mobile");
+  const getSearchTerm = () => desktopInput?.value || mobileInput?.value || "";
+  const chartController = initRingCharts({
+    sites: webringData.sites,
+    getSearchTerm,
+  });
 
   logConsoleMessage();
-  renderWebringList({
-  container: document.getElementById("webring-list"),
-  sites: webringData.sites,
-  matchedSiteIndices: webringData.sites.map((_, i) => i),
-  isSearching: false,
-});
+  applySearch("", chartController);
 
-  handleUrlFragment(desktopInput);
-  handleUrlFragment(mobileInput);
+  const initialFragment = parseHashFragment();
+  if (initialFragment) {
+    setInputValues(initialFragment);
+    applySearch(initialFragment, chartController);
+  }
 
   desktopInput.addEventListener("input", (e) => {
-    debouncedSearch(e.target.value, "search");
+    setInputValues(e.target.value);
+    debouncedSearch(e.target.value, chartController);
   });
   mobileInput.addEventListener("input", (e) => {
-    debouncedSearch(e.target.value, "search-mobile");
+    setInputValues(e.target.value);
+    debouncedSearch(e.target.value, chartController);
   });
 
   document
     .getElementById("search-clear")
-    .addEventListener("click", () => clearSearch("search"));
+    .addEventListener("click", () => clearSearch("search", chartController));
   document
     .getElementById("search-clear-mobile")
-    .addEventListener("click", () => clearSearch("search-mobile"));
+    .addEventListener("click", () =>
+      clearSearch("search-mobile", chartController)
+    );
 
   window.addEventListener("hashchange", () => {
-    handleUrlFragment(desktopInput);
-    handleUrlFragment(mobileInput);
+    if (window.location.hash.includes("?nav=")) {
+      navigateWebring();
+      return;
+    }
+
+    const fragment = parseHashFragment();
+    setInputValues(fragment);
+    applySearch(fragment, chartController);
   });
-  window.addEventListener("hashchange", navigateWebring);
-
-
 });
