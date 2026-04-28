@@ -264,15 +264,25 @@ function createRingChart({ container, sites }) {
     return siteMatches(d, searchTerm) ? highlightedNodeColor : defaultNodeColor;
   }
 
-  function updateSearch(searchTerm) {
+  function getMatchingNodes(searchTerm) {
+    const normalizedSearchTerm = searchTerm.toLowerCase();
+
+    return normalizedSearchTerm
+      ? nodes.filter((entry) => siteMatches(entry, normalizedSearchTerm))
+      : [];
+  }
+
+  function syncSearchState(searchTerm) {
     currentSearchTerm = searchTerm.toLowerCase();
 
-    node.selectAll("circle").attr("fill", (d) => getNodeColor(d, currentSearchTerm));
+    node
+      .selectAll("circle")
+      .attr("fill", (d) => getNodeColor(d, currentSearchTerm));
+  }
 
-    const matchingNodes = currentSearchTerm
-      ? nodes.filter((entry) => siteMatches(entry, currentSearchTerm))
-      : [];
-
+  function updateSearch(searchTerm) {
+    syncSearchState(searchTerm);
+    const matchingNodes = getMatchingNodes(searchTerm);
     updateStats(matchingNodes.length);
 
     if (matchingNodes.length > 0) {
@@ -302,7 +312,6 @@ function createRingChart({ container, sites }) {
 
     simulation.force("center", d3.forceCenter(width / 2, height / 2));
     simulation.alpha(0.3).restart();
-    updateSearch(currentSearchTerm);
   }
 
   window.addEventListener("resize", handleResize);
@@ -341,7 +350,10 @@ export function initRingCharts({ sites, getSearchTerm }) {
 
     activeChart = createRingChart({ container, sites });
     activeMode = mode;
-    activeChart?.updateSearch(searchTerm);
+
+    if (searchTerm) {
+      activeChart?.updateSearch(searchTerm);
+    }
   }
 
   function handleResize() {

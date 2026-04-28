@@ -79,6 +79,14 @@ function applySearch(value, chartController) {
   chartController.updateSearch(value);
 }
 
+function renderDefaultState() {
+  filterWebring("");
+
+  ["search", "search-mobile"].forEach((inputId) => {
+    updateSearchUI(inputId, "", webringData.sites.length, webringData.sites.length);
+  });
+}
+
 const debouncedSearch = debounce((value, chartController) => {
   applySearch(value, chartController);
 }, 120);
@@ -126,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   logConsoleMessage();
-  applySearch("", chartController);
+  renderDefaultState();
 
   const initialFragment = parseHashFragment();
   if (initialFragment) {
