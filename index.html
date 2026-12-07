@@ -132,32 +132,34 @@
     </div>
 
   </main>
-  <div x-data="mobileDrawer()" x-init="init()" class="sm:hidden" @keydown.escape.window="close()">
-    <div class="drawer-backdrop" :class="{ 'is-visible': backdropVisible, 'is-dragging': dragging }" @click="close()"></div>
+  <div x-data="mobileDrawer()" class="sm:hidden" @resize.window="onResize()">
+    <div x-ref="backdrop" class="drawer-backdrop" :class="{ 'is-visible': isOpen }"
+      aria-hidden="true" @click="setOpen(false)"></div>
 
     <footer x-ref="drawer"
       class="mobile-drawer bg-white/95 text-plum-500 border-t border-lilac-100 overflow-hidden"
-      :class="{ 'is-dragging': dragging }">
+      :role="isOpen ? 'dialog' : null" :aria-modal="isOpen ? 'true' : null"
+      :aria-label="isOpen ? 'About the webring' : null"
+      @keydown.escape.stop="isOpen && setOpen(false)" @keydown.tab="keepFocus($event)">
 
       <!-- Drag zone + collapsed bar -->
-      <div class="drawer-handle-zone flex flex-col items-center"
-        @touchstart.passive="onTouchStart($event)"
-        @touchmove.prevent="onTouchMove($event)"
-        @touchend.passive="onTouchEnd($event)"
-        @mousedown.prevent="onMouseDown($event)">
+      <div class="drawer-handle-zone flex flex-col items-center" aria-hidden="true"
+        @pointerdown="startDrag($event)" @pointermove="moveDrag($event)"
+        @pointerup="finishDrag($event)" @pointercancel="cancelDrag($event)"
+        @lostpointercapture="cancelDrag($event)">
         <div class="drawer-handle"></div>
       </div>
 
-      <div class="px-3 pb-3">
+      <div class="shrink-0 px-3 pb-2">
         <div class="w-full flex justify-between items-center">
-          <button @click="toggle()"
-            class="font-latinMonoRegular text-plum-500 flex space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
-            :aria-expanded="isOpen">
+          <button type="button" x-ref="toggle" @click="setOpen(!isOpen)"
+            class="font-latinMonoRegular text-plum-500 flex min-h-11 space-x-2 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
+            :aria-expanded="isOpen" aria-controls="mobile-drawer-content">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"
-              class="transition-transform duration-300" :class="isOpen ? 'rotate-180' : ''">
+              class="drawer-chevron" :class="isOpen ? 'rotate-180' : ''">
               <path d="M7 2L13 10H1L7 2Z" fill="#3B0A78"/>
             </svg>
-            <span x-text="isOpen ? 'CLOSE' : 'MORE INFO'" class="text-sm"></span>
+            <span x-text="isOpen ? 'CLOSE' : 'MORE INFO'" class="text-sm">MORE INFO</span>
           </button>
           <div class="flex items-center gap-2 leading-none">
             <a href="https://en.wikipedia.org/wiki/Webring" target="_blank" rel="noopener"
@@ -170,7 +172,7 @@
       </div>
 
       <!-- Drawer body -->
-      <div class="px-3 pb-4">
+      <div id="mobile-drawer-content" x-ref="content" class="drawer-content px-3 pb-4" inert :inert="!isOpen">
         <div id="webring-chart-mobile" class="w-full border border-lilac-100 mt-3 rounded-2xl bg-white/75 shadow-[0_14px_32px_rgba(59,10,120,0.08)] backdrop-blur" role="img" aria-label="Interactive webring graph">
           <div id="chart-container-mobile" class="h-[14rem]"></div>
         </div>

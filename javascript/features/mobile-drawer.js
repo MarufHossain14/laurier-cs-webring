@@ -1,129 +1,120 @@
 window.mobileDrawer = function mobileDrawer() {
+  const desktop = window.matchMedia("(min-width: 640px)");
+  let observer;
+  let gesture;
+
   return {
     isOpen: false,
-    dragging: false,
-    backdropVisible: false,
-    startY: 0,
-    startTime: 0,
-    closedOffset: 0,
-    dragDelta: 0,
 
     init() {
       this.$nextTick(() => {
-        this.closedOffset = this.getClosedOffset();
-        this.setPosition(this.closedOffset);
+        observer = new ResizeObserver(() => {
+          if (!gesture?.dragging) this.resetPosition();
+        });
+        observer.observe(this.$refs.content);
+        this.resetPosition();
+        this.$refs.drawer.getBoundingClientRect();
+        this.$refs.drawer.classList.add("is-ready");
       });
-
-      window.addEventListener("mousemove", (event) => this.onMouseMove(event));
-      window.addEventListener("mouseup", () => this.onMouseUp());
     },
 
-    getClosedOffset() {
-      const el = this.$refs.drawer;
-      if (!el) return 300;
-
-      const collapsedHeight = 72;
-      return el.offsetHeight - collapsedHeight;
+    destroy() {
+      observer?.disconnect();
+      if (this.isOpen) this.setBackgroundInert(false);
     },
 
-    setPosition(y) {
-      const el = this.$refs.drawer;
-      if (!el) return;
-
-      const clamped = Math.max(0, y);
-      el.style.setProperty("--drawer-y", `${clamped}px`);
-
-      const progress = 1 - clamped / (this.closedOffset || 1);
-      this.backdropVisible = progress > 0.05;
+    resetPosition() {
+      this.$refs.drawer.style.transform = this.isOpen
+        ? "translateY(0)"
+        : `translateY(${this.$refs.content.offsetHeight}px)`;
+      this.$refs.backdrop.style.removeProperty("opacity");
     },
 
-    snapTo(targetOpen) {
-      this.isOpen = targetOpen;
-      this.dragging = false;
-
-      const target = targetOpen ? 0 : this.closedOffset;
-      this.setPosition(target);
-      this.backdropVisible = targetOpen;
+    setBackgroundInert(inert) {
+      document.querySelectorAll("body > main, body > a[href='#webring-list']")
+        .forEach((element) => { element.inert = inert; });
     },
 
-    toggle() {
-      this.closedOffset = this.getClosedOffset();
-      this.snapTo(!this.isOpen);
-    },
+    setOpen(open) {
+      gesture = undefined;
+      this.$refs.drawer.classList.remove("is-dragging");
+      this.$refs.backdrop.classList.remove("is-dragging");
 
-    close() {
-      this.closedOffset = this.getClosedOffset();
-      this.snapTo(false);
-    },
-
-    onTouchStart(event) {
-      if (event.touches.length !== 1) return;
-      this.beginDrag(event.touches[0].clientY);
-    },
-
-    onTouchMove(event) {
-      if (!this.dragging) return;
-      this.updateDrag(event.touches[0].clientY);
-    },
-
-    onTouchEnd() {
-      if (!this.dragging) return;
-      this.endDrag();
-    },
-
-    onMouseDown(event) {
-      this.beginDrag(event.clientY);
-    },
-
-    onMouseMove(event) {
-      if (!this.dragging) return;
-
-      event.preventDefault();
-      this.updateDrag(event.clientY);
-    },
-
-    onMouseUp() {
-      if (!this.dragging) return;
-      this.endDrag();
-    },
-
-    beginDrag(y) {
-      this.closedOffset = this.getClosedOffset();
-      this.dragging = true;
-      this.startY = y;
-      this.startTime = Date.now();
-      this.dragDelta = 0;
-      document.body.style.userSelect = "none";
-    },
-
-    updateDrag(y) {
-      const currentOffset = this.isOpen ? 0 : this.closedOffset;
-      this.dragDelta = y - this.startY;
-
-      const nextY = currentOffset + this.dragDelta;
-      this.setPosition(nextY);
-    },
-
-    endDrag() {
-      document.body.style.userSelect = "";
-      this.dragging = false;
-
-      const elapsed = Date.now() - this.startTime;
-      const velocity = this.dragDelta / Math.max(elapsed, 1);
-      const currentOffset = this.isOpen ? 0 : this.closedOffset;
-      const finalY = currentOffset + this.dragDelta;
-      const midpoint = this.closedOffset / 2;
-
-      const isFlickDown = velocity > 0.3;
-      const isFlickUp = velocity < -0.3;
-
-      if (isFlickUp) {
-        this.snapTo(true);
-      } else if (isFlickDown) {
-        this.snapTo(false);
-      } else {
-        this.snapTo(finalY < midpoint);
+      if (this.isOpen !== open) {
+        this.isOpen = open;
+        this.setBackgroundInert(open);
+        if (!desktop.matches) this.$refs.toggle.focus({ preventScroll: true });
       }
+      this.resetPosition();
+    },
+
+    onResize() {
+      if (desktop.matches && (this.isOpen || gesture)) this.setOpen(false);
+    },
+
+    keepFocus(event) {
+      if (!this.isOpen) return;
+      const controls = this.$refs.drawer.querySelectorAll("button, a[href], [tabindex='0']");
+      const edge = event.shiftKey ? controls[0] : controls[controls.length - 1];
+      if (event.target !== edge) return;
+      event.preventDefault();
+      const next = event.shiftKey ? controls[controls.length - 1] : controls[0];
+      next.focus();
+    },
+
+    startDrag(event) {
+      if (gesture || !event.isPrimary || event.button !== 0) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      gesture = {
+        id: event.pointerId,
+        startY: event.clientY,
+        lastY: event.clientY,
+        lastTime: event.timeStamp,
+        velocity: 0,
+        dragging: false,
+      };
+    },
+
+    moveDrag(event) {
+      if (gesture?.id !== event.pointerId) return;
+      const delta = event.clientY - gesture.startY;
+      if (!gesture.dragging) {
+        if (Math.abs(delta) < 5) return;
+        const drawer = this.$refs.drawer;
+        gesture.closed = this.$refs.content.offsetHeight;
+        gesture.origin = new DOMMatrixReadOnly(getComputedStyle(drawer).transform).m42;
+        gesture.dragging = true;
+        drawer.classList.add("is-dragging");
+        this.$refs.backdrop.classList.add("is-dragging");
+      }
+
+      const elapsed = event.timeStamp - gesture.lastTime;
+      if (elapsed > 0) gesture.velocity = (event.clientY - gesture.lastY) / elapsed;
+      gesture.lastY = event.clientY;
+      gesture.lastTime = event.timeStamp;
+
+      const closed = gesture.closed;
+      const position = Math.max(0, Math.min(closed, gesture.origin + delta));
+      this.$refs.drawer.style.transform = `translateY(${position}px)`;
+      this.$refs.backdrop.style.opacity = closed ? 1 - position / closed : 0;
+    },
+
+    finishDrag(event) {
+      if (gesture?.id !== event.pointerId) return;
+      if (!gesture.dragging) {
+        this.setOpen(!this.isOpen);
+        return;
+      }
+
+      const delta = event.clientY - gesture.startY;
+      const position = gesture.origin + delta;
+      const velocity = event.timeStamp - gesture.lastTime < 80 ? gesture.velocity : 0;
+      const isFlick = Math.abs(delta) >= 12 && Math.abs(velocity) > 0.35;
+      this.setOpen(isFlick ? velocity < 0 : position < this.$refs.content.offsetHeight / 2);
+    },
+
+    cancelDrag(event) {
+      if (gesture?.id === event.pointerId) this.setOpen(this.isOpen);
     },
   };
 };
