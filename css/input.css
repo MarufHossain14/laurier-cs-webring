@@ -93,6 +93,59 @@
     transition: none;
   }
 
+  .webring-intro {
+    max-inline-size: 56ch;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .webring-intro p + p {
+    margin-block-start: 0.85em;
+  }
+
+  .webring-intro ::selection {
+    background: #e9daff;
+    color: #3b0a78;
+  }
+
+  .webring-intro-link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.2em;
+    text-decoration-color: #a580c0;
+    text-decoration-color: color-mix(in oklab, currentColor 70%, transparent);
+  }
+
+  .webring-intro-link:focus-visible {
+    text-decoration-color: currentColor;
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .webring-intro-link:active {
+    text-decoration-color: currentColor;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .webring-intro-link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .webring-intro-link {
+      transition: text-decoration-color 150ms ease;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .webring-intro-link {
+      color: LinkText;
+      text-decoration-color: currentColor;
+    }
+  }
+
   /* Search bar */
   .search-bar-mobile {
     background: linear-gradient(to bottom, rgba(246, 240, 255, 0.98) 0%, rgba(255, 253, 249, 0.94) 72%, transparent 100%);

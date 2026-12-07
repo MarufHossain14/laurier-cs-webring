@@ -690,6 +690,64 @@ html:has(.mobile-drawer[aria-modal="true"]) {
   transition: none;
 }
 
+.webring-intro {
+  max-inline-size: 56ch;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.webring-intro p + p {
+  margin-block-start: 0.85em;
+}
+
+.webring-intro ::-moz-selection {
+  background: #e9daff;
+  color: #3b0a78;
+}
+
+.webring-intro ::selection {
+  background: #e9daff;
+  color: #3b0a78;
+}
+
+.webring-intro-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #a580c0;
+  text-decoration-color: color-mix(in oklab, currentColor 70%, transparent);
+}
+
+.webring-intro-link:focus-visible {
+  text-decoration-color: currentColor;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.webring-intro-link:active {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .webring-intro-link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .webring-intro-link {
+    transition: text-decoration-color 150ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .webring-intro-link {
+    color: LinkText;
+    text-decoration-color: currentColor;
+  }
+}
+
 /* Search bar */
 
 .search-bar-mobile {
@@ -908,10 +966,6 @@ html:has(.mobile-drawer[aria-modal="true"]) {
   margin-top: 0.75rem;
 }
 
-.mt-4 {
-  margin-top: 1rem;
-}
-
 .block {
   display: block;
 }
@@ -1056,10 +1110,6 @@ html:has(.mobile-drawer[aria-modal="true"]) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.text-wrap {
-  text-wrap: wrap;
 }
 
 .rounded-2xl {
@@ -1249,10 +1299,6 @@ html:has(.mobile-drawer[aria-modal="true"]) {
   line-height: 1;
 }
 
-.leading-tight {
-  line-height: 1.25;
-}
-
 .text-mustard-100 {
   --tw-text-opacity: 1;
   color: rgb(255 247 224 / var(--tw-text-opacity, 1));
@@ -1294,24 +1340,12 @@ html:has(.mobile-drawer[aria-modal="true"]) {
   text-decoration-line: none;
 }
 
-.decoration-plum-200 {
-  text-decoration-color: #CDB7F3;
-}
-
 .decoration-plum-200\/70 {
   text-decoration-color: rgb(205 183 243 / 0.7);
 }
 
-.decoration-2 {
-  text-decoration-thickness: 2px;
-}
-
 .underline-offset-2 {
   text-underline-offset: 2px;
-}
-
-.underline-offset-4 {
-  text-underline-offset: 4px;
 }
 
 .opacity-45 {
